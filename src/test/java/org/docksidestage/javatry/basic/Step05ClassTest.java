@@ -201,7 +201,7 @@ public class Step05ClassTest extends PlainTestCase {
         // 13200 + 6800 = 20000
     }
 
-    // TODO jflute 次回1on1ここから (2026/11/11)
+    // done jflute 次回1on1ここから (2026/11/11)
     /**
      * Now you can use only one in spite of two-day passport, so fix Ticket to be able to handle plural days. <br>
      * (TwoDayPassportなのに一回しか利用できません。複数日数に対応できるようにTicketを修正しましょう)
@@ -233,8 +233,11 @@ public class Step05ClassTest extends PlainTestCase {
         //   → 「もう使えないか」が欲しい人は getRemainingDays() == 0 で判定できる
         //   (名前とコメントの意味がズレたまま残るのが一番まずいので、フィールドごと消した)
         // - 1日券 (test_class_moreFix_return_ticket) の結果が変わらないことも確認: 7400, false, true | o
+
+        // #1on1: Ticket.javaの方で書いたけど、isAlreadyIn()の互換性も気にしないといけない (2026/12/09)
     }
 
+    // TODO jflute 次回1on1ここから (2026/12/09)
     /**
      * Accurately determine whether type of bought ticket is two-day passport or not by if-statement. (fix Ticket classes if needed) <br>
      * (買ったチケットの種別がTwoDayPassportなのかどうかをif文で正確に判定してみましょう。(必要ならTicketクラスたちを修正))

@@ -106,6 +106,8 @@ public class TicketBooth {
     // そうだったらもう別の方法で。
     // → JavaDocで表現する方法にした。
     // 呼び出し側からもホバーで見えるのがありがたい。
+    // TODO suzuki javadoc, お釣りの計算の具体的なロジックは書かないほうが良いかなと by jflute (2026/12/09)
+    // 万が一お釣りの計算方法が変わったときにJavaDocだけ置き去りにされる可能性あり。
     /**
      * Do purchase process as common logic of passports.
      * @param price The price of the passport to buy. (NotMinus)

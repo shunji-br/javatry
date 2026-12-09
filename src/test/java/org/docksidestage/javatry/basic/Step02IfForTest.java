@@ -317,7 +317,7 @@ public class Step02IfForTest extends PlainTestCase {
         // #1on1: Good, 配列を使って、イメージそのまま置き換えた (2026/09/24)
         String[] seaHolder = new String[1];
 
-        // TODO done suzuki 修行++: このboolean変数、なくても実現できます by jflute (2026/09/24)
+        // done suzuki 修行++: このboolean変数、なくても実現できます by jflute (2026/09/24)
         // (削除して、新しい変数は追加せずに実現できるはず)
         //
         // 「終わったかどうか」を別の変数で覚えていたが、
@@ -334,6 +334,11 @@ public class Step02IfForTest extends PlainTestCase {
         // hangar → sea = hangar ("ga" あり → 以降スキップ)
         // magiclamp → sea が hangar なのでスキップ
         // → hangar | o (修正前と同じ)
+
+        // #1on1: 状態を2つ持つと...のくだりが素晴らしい (2026/12/09)
+        // 一応ケースバイケースになるのは、contains()がすごくパフォーマンスが遅い状況とかだったら...
+        // boolean変数を追加して毎回の判定の回避をした方が良い、という場面はあり得る。
+        // なのでそれ次第。絶対にどっちがいいというわけではなく、あくまで相対的。
 
         // e.g. for (String stage : stageList) {
         stageList.forEach(stage -> {
