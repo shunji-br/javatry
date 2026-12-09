@@ -317,22 +317,33 @@ public class Step02IfForTest extends PlainTestCase {
         // #1on1: Good, 配列を使って、イメージそのまま置き換えた (2026/09/24)
         String[] seaHolder = new String[1];
 
-        // TODO suzuki 修行++: このboolean変数、なくても実現できます by jflute (2026/09/24)
+        // TODO done suzuki 修行++: このboolean変数、なくても実現できます by jflute (2026/09/24)
         // (削除して、新しい変数は追加せずに実現できるはず)
-        boolean[] doneHolder = new boolean[1];
+        //
+        // 「終わったかどうか」を別の変数で覚えていたが、
+        // 終わる条件は「sea に "ga" を含むものが入ったとき」なので、seaHolder[0] を見れば分かる。
+        // → 状態を2つ持つと、片方だけ更新し忘れるズレが起きうる。1つで表現できるなら1つにする。
+        //
+        // if (seaHolder[0].contains("ga")) だけだと、
+        // 1周目 (broadway) の時点では seaHolder[0] はまだ null → NullPointerException になる。
+        // null チェックを先に書く (&& は左が false なら右を評価しない)
+        //
+        // 実行前の予想:
+        // broadway → "br" で始まるのでスキップ
+        // dockside → sea = dockside ("ga" なし)
+        // hangar → sea = hangar ("ga" あり → 以降スキップ)
+        // magiclamp → sea が hangar なのでスキップ
+        // → hangar | o (修正前と同じ)
 
         // e.g. for (String stage : stageList) {
         stageList.forEach(stage -> {
-            if (doneHolder[0]) { // breakの代わり (以降は何もしない)
+            if (seaHolder[0] != null && seaHolder[0].contains("ga")) { // breakの代わり (以降は何もしない)
                 return;
             }
             if (stage.startsWith("br")) {
                 return; // continueの代わり
             }
             seaHolder[0] = stage;
-            if (stage.contains("ga")) {
-                doneHolder[0] = true; // breakの代わり (次の要素からは処理をスキップ)
-            }
         });
         String sea = seaHolder[0];
         log(sea); // should be same as before-fix

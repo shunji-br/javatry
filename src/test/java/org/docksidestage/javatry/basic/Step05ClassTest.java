@@ -63,13 +63,13 @@ public class Step05ClassTest extends PlainTestCase {
     public void test_class_howToUse_nosales() {
         TicketBooth booth = new TicketBooth();
         Integer sea = booth.getSalesProceeds(); // Integer初期値だからnullか
-        log(sea); // your answer? => null | 0
+        log(sea); // your answer? => null | o
     }
 
     /** Same as the previous method question. (前のメソッドの質問と同じ) */
     public void test_class_howToUse_wrongQuantity() {
         Integer sea = doTest_class_ticket_wrongQuantity();
-        log(sea); // your answer? => 9 | o
+        log(sea); // your answer? => 9 | o (修正後は 10)
     }
 
     private Integer doTest_class_ticket_wrongQuantity() {
@@ -207,7 +207,32 @@ public class Step05ClassTest extends PlainTestCase {
      * (TwoDayPassportなのに一回しか利用できません。複数日数に対応できるようにTicketを修正しましょう)
      */
     public void test_class_moreFix_usePluralDays() {
-        // your confirmation code here
+        TicketBooth booth = new TicketBooth();
+        Ticket twoDayPassport = booth.buyTwoDayPassport(13200).getTicket();
+        log(twoDayPassport.getRemainingDays()); // 2 | o
+        twoDayPassport.doInPark(); // 1日目
+        log(twoDayPassport.getRemainingDays(), twoDayPassport.isAlreadyIn()); // 1, true | o
+        twoDayPassport.doInPark(); // 2日目 (修正前はここで IllegalStateException)
+        log(twoDayPassport.getRemainingDays(), twoDayPassport.isAlreadyIn()); // 0, true | o
+        try {
+            twoDayPassport.doInPark(); // 3日目は入れないはず
+            fail("always exception but none");
+        } catch (IllegalStateException continued) {
+            log("Failed to in-park: remainingDays=" + twoDayPassport.getRemainingDays(), continued);
+        }
+        // 考えたこと:
+        // - boolean alreadyIn (使ったか/使ってないか) の2択では、「1日目は使ったけど2日目はまだ」を表せない
+        //   → 回数 (int) に変える
+        // - 「残り日数」を1つだけ持って減らしていく案もあった (remainingDays = 2 → 1 → 0)
+        //   → 元の日数がわからなくなる (2日券だったのか？が消える) ので、usableDays と usedDays の2つにした
+        //   → 残り日数は getRemainingDays() で計算して返す (計算で出せるものはフィールドにしない)
+        // - isAlreadyIn() の意味をどうするか迷った
+        //   元のコメントは "true means this ticket is unavailable" (使えない = true)
+        //   1日券なら「入った = 使えない」で同じだが、2日券だと1日目の後は「入った けど まだ使える」
+        //   → 名前 (already in = もう入った) に合わせて「1回でも入ったか」にした
+        //   → 「もう使えないか」が欲しい人は getRemainingDays() == 0 で判定できる
+        //   (名前とコメントの意味がズレたまま残るのが一番まずいので、フィールドごと消した)
+        // - 1日券 (test_class_moreFix_return_ticket) の結果が変わらないことも確認: 7400, false, true | o
     }
 
     /**

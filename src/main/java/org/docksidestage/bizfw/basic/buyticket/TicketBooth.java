@@ -15,9 +15,10 @@
  */
 package org.docksidestage.bizfw.basic.buyticket;
 
-// TODO suzuki javatryルールとして何か修正したらauthor追加をお願いします by jflute (2026/11/11)
+// TODO done suzuki javatryルールとして何か修正したらauthor追加をお願いします by jflute (2026/11/11)
 /**
  * @author jflute
+ * @author shunji.suzuki
  */
 public class TicketBooth {
 
@@ -62,7 +63,7 @@ public class TicketBooth {
         doBuyPassport(ONE_DAY_PRICE, handedMoney);
         // チケットの種類はOneDayとTwoDayで違うので、チケットはそれぞれのメソッドで作って返す
         // (お釣りの計算は共通処理で)
-        return new Ticket(ONE_DAY_PRICE);
+        return new Ticket(ONE_DAY_PRICE, 1);
     }
 
     // #1on1: いいね、JavaDoc綺麗にありがとうございます (2026/11/11)
@@ -71,20 +72,22 @@ public class TicketBooth {
     // いいね、(NotNull) ありがとうございます。
     // Javaとか値の有無を文法として表現できない言語だと、コメントの(NotNull)がめちゃ嬉しい。
     // LastaFluteとかLocalDateとかのJavaDocの例を見てみた。
-    // TODO suzuki 断定列挙すると、ちょっと誤解を生む可能性もある。レシートが増えた時... by jflute (2026/11/11)
+    // TODO done suzuki 断定列挙すると、ちょっと誤解を生む可能性もある。レシートが増えた時... by jflute (2026/11/11)
     // 断定列挙ではなく、"例えば列挙" にする。"e.g.", "など", "etc"
     // ここでやりたいのは、「resultの内訳網羅の伝達」ではなく、「概念理解の促進」である。
+    // → "which has e.g. ..." にした。
+    // 「the ticket and the change」だと「この2つだけ」と読めてしまう。
     /**
      * Buy two-day passport, method for park guest.
      * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
-     * @return The result of purchase, which has the ticket of two-day passport and the change. (NotNull)
+     * @return The result of purchase, which has e.g. the ticket of two-day passport, the change. (NotNull)
      * @throws TicketSoldOutException When ticket in booth is sold out.
      * @throws TicketShortMoneyException When the specified money is short for purchase.
      */
     public TicketBuyResult buyTwoDayPassport(Integer handedMoney) {
         int change = doBuyPassport(TWO_DAY_PRICE, handedMoney);
         // チケットとお釣りの両方を返したいので、まとめて持つ TicketBuyResult
-        return new TicketBuyResult(new Ticket(TWO_DAY_PRICE), change);
+        return new TicketBuyResult(new Ticket(TWO_DAY_PRICE, 2), change);
     }
 
     // OneDayとTwoDayで違うのは料金だけなので、料金を引数にして共通化
@@ -94,13 +97,23 @@ public class TicketBooth {
     // buyのままだと、メソッド一覧で紛れて見づらい、会話上区別がしづらい (些細だけど)
     // doBuyとprefixを変えて区別するやり方、わりと一般的に行われる小テクニック。
     // e.g. doBuyPassport(), internalBuyPassport()
-    // TODO suzuki 戻り値がお釣りであることをどこかで示したい by jflute (2026/11/11)
+    // TODO done suzuki 戻り値がお釣りであることをどこかで示したい by jflute (2026/11/11)
     // o javadocで表現 (privateメソッドでも重要ロジックだったら書いても費用対効果高い)
     // o 計算の横にすらすらで handedMoney - price; // お釣り と書く
     // o 変数で表現する int change = handedMoney - price;
     // o メソッド表現する calculateChange()
     // $変数に関してはlintで言われるかもしれない
     // そうだったらもう別の方法で。
+    // → JavaDocで表現する方法にした。
+    // 呼び出し側からもホバーで見えるのがありがたい。
+    /**
+     * Do purchase process as common logic of passports.
+     * @param price The price of the passport to buy. (NotMinus)
+     * @param handedMoney The money (amount) handed over from park guest. (NotNull, NotMinus)
+     * @return The change for the park guest, calculated as handedMoney - price. (NotMinus)
+     * @throws TicketSoldOutException When ticket in booth is sold out.
+     * @throws TicketShortMoneyException When the specified money is short for purchase.
+     */
     private int doBuyPassport(int price, Integer handedMoney) {
         if (quantity <= 0) {
             throw new TicketSoldOutException("Sold out");

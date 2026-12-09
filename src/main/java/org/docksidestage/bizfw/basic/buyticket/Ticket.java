@@ -28,6 +28,7 @@ package org.docksidestage.bizfw.basic.buyticket;
 // o 実務でビュー使った話
 /**
  * @author jflute
+ * @author shunji.suzuki
  */
 public class Ticket {
 
@@ -35,23 +36,25 @@ public class Ticket {
     //                                                                           Attribute
     //                                                                           =========
     private final int displayPrice; // written on ticket, park guest can watch this
-    private boolean alreadyIn; // true means this ticket is unavailable
+    private final int usableDays; // e.g. one-day passport is 1, two-day passport is 2
+    private int usedDays; // how many times in-park by this ticket, 0 means not used yet
 
     // ===================================================================================
     //                                                                         Constructor
     //                                                                         ===========
-    public Ticket(int displayPrice) {
+    public Ticket(int displayPrice, int usableDays) {
         this.displayPrice = displayPrice;
+        this.usableDays = usableDays;
     }
 
     // ===================================================================================
     //                                                                             In Park
     //                                                                             =======
     public void doInPark() {
-        if (alreadyIn) {
-            throw new IllegalStateException("Already in park by this ticket: displayedPrice=" + displayPrice);
+        if (usedDays >= usableDays) {
+            throw new IllegalStateException("This ticket is already used up: displayedPrice=" + displayPrice + ", usableDays=" + usableDays);
         }
-        alreadyIn = true;
+        ++usedDays;
     }
 
     // ===================================================================================
@@ -62,6 +65,10 @@ public class Ticket {
     }
 
     public boolean isAlreadyIn() {
-        return alreadyIn;
+        return usedDays > 0;
+    }
+
+    public int getRemainingDays() {
+        return usableDays - usedDays;
     }
 }
